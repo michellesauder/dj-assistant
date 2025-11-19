@@ -1,0 +1,116 @@
+.cuePointsContainer {
+  margin-top: 1rem;
+}
+
+.cuePointsTitle {
+  color: #333;
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.timelineContainer {
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 0;
+}
+
+.timeline {
+  position: relative;
+  height: 40px;
+  background: linear-gradient(to right, #e0e0e0, #f5f5f5);
+  border-radius: 8px;
+  overflow: visible;
+}
+
+.timelineMarker {
+  position: absolute;
+  width: 8px;
+  height: 40px;
+  border-radius: 4px;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.timelineMarker:hover {
+  width: 12px;
+  transform: translateX(-50%) scaleY(1.2);
+  z-index: 10;
+}
+
+.cuePointsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cuePointItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f9f9f9;
+  border-radius: 8px;
+  border-left: 4px solid #ddd;
+  transition: all 0.2s ease;
+}
+
+.cuePointItem:hover {
+  background: #f0f0f0;
+  transform: translateX(4px);
+}
+
+.cuePointIndicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cuePointInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cuePointHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cuePointLabel {
+  font-weight: 600;
+  color: #333;
+  font-size: 1rem;
+}
+
+.cuePointTime {
+  font-family: 'Courier New', monospace;
+  color: #666;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.cuePointType {
+  font-size: 0.85rem;
+  color: #999;
+  text-transform: capitalize;
+}
+
+.noCuePoints {
+  color: #999;
+  text-align: center;
+  padding: 2rem;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .cuePointHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}
+

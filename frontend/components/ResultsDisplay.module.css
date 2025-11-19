@@ -1,0 +1,63 @@
+.resultsContainer {
+  margin-top: 2rem;
+}
+
+.resultsTitle {
+  color: white;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.resultCard {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.resultHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.resultInfo h3 {
+  color: #333;
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.resultMetadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.metadataItem {
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.label {
+  font-weight: 600;
+  color: #667eea;
+  margin-right: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .resultHeader {
+    flex-direction: column;
+  }
+  
+  .resultMetadata {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+

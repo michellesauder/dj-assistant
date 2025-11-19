@@ -1,0 +1,72 @@
+.exportContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.exportButtons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.exportBtn {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: white;
+  min-width: 100px;
+}
+
+.exportBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.exportBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cueBtn {
+  background: #2196F3;
+}
+
+.cueBtn:hover:not(:disabled) {
+  background: #1976D2;
+}
+
+.seratoBtn {
+  background: #FF5722;
+}
+
+.seratoBtn:hover:not(:disabled) {
+  background: #E64A19;
+}
+
+.rekordboxBtn {
+  background: #9C27B0;
+}
+
+.rekordboxBtn:hover:not(:disabled) {
+  background: #7B1FA2;
+}
+
+@media (max-width: 768px) {
+  .exportContainer {
+    align-items: stretch;
+  }
+  
+  .exportButtons {
+    width: 100%;
+  }
+  
+  .exportBtn {
+    flex: 1;
+  }
+}
+
