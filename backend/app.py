@@ -3,12 +3,16 @@ from flask_cors import CORS
 import os
 import tempfile
 import atexit
+import warnings
 import librosa
 import numpy as np
 from werkzeug.utils import secure_filename
 from cue_point_generator import CuePointGenerator
 from export_handler import ExportHandler
 import json
+
+# Suppress pkg_resources deprecation warnings from librosa dependencies
+warnings.filterwarnings('ignore', category=UserWarning, message='.*pkg_resources.*')
 
 app = Flask(__name__)
 CORS(app)
@@ -183,6 +187,96 @@ def analyze_batch():
         'total_errors': len(errors)
     })
 
+@app.route('/api/embed', methods=['POST'])
+def embed_cue_points():
+    """Embed cue points directly into an MP3 file and return it for download"""
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file provided'}), 400
+    
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({'error': 'No file selected'}), 400
+    
+    if not allowed_file(file.filename):
+        return jsonify({'error': 'File type not allowed. Only MP3 files supported for embedding.'}), 400
+    
+    # Get cue points from form data or JSON
+    cue_points_json = request.form.get('cue_points')
+    if not cue_points_json:
+        return jsonify({'error': 'No cue points provided'}), 400
+    
+    try:
+        import json
+        cue_points = json.loads(cue_points_json)
+    except json.JSONDecodeError:
+        return jsonify({'error': 'Invalid cue points JSON'}), 400
+    
+    temp_file = None
+    embedded_file = None
+    try:
+        # Save uploaded file temporarily
+        filename = secure_filename(file.filename)
+        file_extension = os.path.splitext(filename)[1]
+        
+        # Only allow MP3 for embedding
+        if file_extension.lower() != '.mp3':
+            return jsonify({'error': 'Only MP3 files can have embedded cue points'}), 400
+        
+        temp_file = tempfile.NamedTemporaryFile(
+            dir=TEMP_DIR,
+            suffix=file_extension,
+            delete=False
+        )
+        file.save(temp_file.name)
+        temp_file.close()
+        
+        # Embed cue points
+        export_handler = ExportHandler()
+        embedded_file = export_handler.embed_cue_points_in_mp3(
+            temp_file.name,
+            cue_points,
+            TEMP_DIR
+        )
+        
+        # Determine download filename
+        base_filename = os.path.splitext(filename)[0]
+        download_filename = f"{base_filename}_with_cues.mp3"
+        
+        # Send file and schedule cleanup after download
+        response = send_file(
+            embedded_file,
+            as_attachment=True,
+            download_name=download_filename,
+            mimetype='audio/mpeg'
+        )
+        
+        # Schedule cleanup after file is sent
+        def remove_files():
+            try:
+                if temp_file and os.path.exists(temp_file.name):
+                    os.unlink(temp_file.name)
+                if embedded_file and os.path.exists(embedded_file):
+                    os.unlink(embedded_file)
+            except:
+                pass
+        
+        response.call_on_close(remove_files)
+        return response
+    
+    except Exception as e:
+        # Clean up on error
+        if temp_file and os.path.exists(temp_file.name):
+            try:
+                os.unlink(temp_file.name)
+            except:
+                pass
+        if embedded_file and os.path.exists(embedded_file):
+            try:
+                os.unlink(embedded_file)
+            except:
+                pass
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/api/export', methods=['POST'])
 def export_cue_points():
     """Export cue points to various DJ software formats - generates file on-demand, no storage"""
@@ -250,5 +344,5 @@ def export_cue_points():
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=5001)
 

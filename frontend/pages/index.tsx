@@ -4,7 +4,7 @@ import FileUpload from '@/components/FileUpload'
 import ResultsDisplay from '@/components/ResultsDisplay'
 import { AnalysisResult } from '@/types'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'
 
 export default function Home() {
   const [results, setResults] = useState<AnalysisResult[]>([])

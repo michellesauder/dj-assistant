@@ -1,5 +1,7 @@
 import os
-from typing import List, Dict
+import shutil
+import json
+from typing import List, Dict, Optional
 from datetime import timedelta
 
 class ExportHandler:
@@ -87,4 +89,81 @@ class ExportHandler:
         secs = int(seconds % 60)
         frames = int((seconds % 1) * 75)
         return f'{minutes:02d}:{secs:02d}:{frames:02d}'
+    
+    def embed_cue_points_in_mp3(self, source_file: str, cue_points: List[Dict], output_dir: str) -> str:
+        """
+        Embed cue points directly into an MP3 file using ID3 tags.
+        Creates a copy of the original file with embedded cue point metadata.
+        
+        Args:
+            source_file: Path to the original MP3 file
+            cue_points: List of cue point dictionaries
+            output_dir: Directory to save the modified MP3
+            
+        Returns:
+            Path to the modified MP3 file with embedded cue points
+        """
+        
+        # Get base filename
+        base_filename = os.path.basename(source_file)
+        name, ext = os.path.splitext(base_filename)
+        
+        # Create output filename
+        output_filename = f"{name}_with_cues{ext}"
+        output_path = os.path.join(output_dir, output_filename)
+        
+        # Copy the original file
+        shutil.copy2(source_file, output_path)
+        
+        try:
+            from mutagen.mp3 import MP3
+            from mutagen.id3 import ID3, ID3NoHeaderError, TXXX, COMM
+            
+            # Try to load existing ID3 tags, or create new ones
+            try:
+                audio = MP3(output_path, ID3=ID3)
+            except ID3NoHeaderError:
+                audio = MP3(output_path)
+                audio.add_tags()
+            
+            # Ensure ID3v2.4 tags exist
+            if audio.tags is None:
+                audio.add_tags()
+            
+            # Convert to ID3v2.4 if needed
+            audio.tags.version = (2, 4, 0)
+            
+            # Add cue points as custom ID3 frames
+            # We'll use TXXX frames (user-defined text) for maximum compatibility
+            # Format: "index:position:type:label"
+            for i, cue_point in enumerate(cue_points, start=1):
+                position = cue_point['position']
+                cue_type = cue_point.get('type', 'cue')
+                label = cue_point.get('label', f'Cue {i}')
+                
+                # Create a custom TXXX frame for each cue point
+                # Some DJ software can read these
+                cue_data = f"{i}:{position:.3f}:{cue_type}:{label}"
+                frame = TXXX(encoding=3, desc=f"CUE_POINT_{i}", text=[cue_data])
+                audio.tags.add(frame)
+            
+            # Also add a summary frame with all cue points (JSON format for easy parsing)
+            cue_summary = json.dumps(cue_points)
+            summary_frame = TXXX(encoding=3, desc="CUE_POINTS_SUMMARY", text=[cue_summary])
+            audio.tags.add(summary_frame)
+            
+            # Add a comment indicating cue points are embedded
+            comment = COMM(encoding=3, lang='eng', desc='', text=[f'Cue points embedded by DJ Assistant ({len(cue_points)} points)'])
+            audio.tags.add(comment)
+            
+            # Save the tags
+            audio.save()
+            
+            return output_path
+            
+        except Exception as e:
+            # If embedding fails, still return the copied file
+            # (at least they get the original back)
+            print(f"Warning: Could not embed cue points in MP3: {e}")
+            return output_path
 

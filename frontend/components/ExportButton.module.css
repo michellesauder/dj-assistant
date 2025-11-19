@@ -56,6 +56,14 @@
   background: #7B1FA2;
 }
 
+.mp3Btn {
+  background: #4CAF50;
+}
+
+.mp3Btn:hover:not(:disabled) {
+  background: #388E3C;
+}
+
 @media (max-width: 768px) {
   .exportContainer {
     align-items: stretch;
